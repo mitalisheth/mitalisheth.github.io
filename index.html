@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mitali Sheth · Streaming Data Engineer</title>
+<meta name="description" content="Mitali Sheth, Streaming Data Engineer at AWS. Data lake migration, data governance and real-time streaming with Apache Spark and Apache Flink.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='40' fill='%2314b8a6'/></svg>">
+<style>
+  :root {
+    --bg: #0b1020; --bg2: #111833; --fg: #e6e9f2; --muted: #9aa3bd;
+    --accent: #2dd4bf; --accent2: #f59e0b; --line: #222b4a; --card: #131b36;
+  }
+  @media (prefers-color-scheme: light) {
+    :root { --bg: #f7f8fc; --bg2: #eef1f8; --fg: #141a2e; --muted: #56607a;
+      --accent: #0d9488; --accent2: #c2410c; --line: #dde2ee; --card: #ffffff; }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+    font: 16px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  a { color: inherit; text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; }
+  a:hover { color: var(--accent); }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  nav { position: sticky; top: 0; z-index: 20; display: flex; justify-content: space-between; align-items: center;
+    padding: 12px 24px; background: color-mix(in srgb, var(--bg) 85%, transparent); backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line); }
+  nav .brand { font-weight: 700; text-decoration: none; }
+  nav ul { list-style: none; display: flex; gap: 20px; margin: 0; padding: 0; font-size: 14px; }
+  nav ul a { text-decoration: none; color: var(--muted); }
+  @media (max-width: 640px) { nav ul { display: none; } }
+
+  /* Hero */
+  .hero { position: relative; min-height: 92vh; display: grid; grid-template-rows: auto 1fr auto; overflow: hidden; }
+  #stream { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .hero-text { position: relative; z-index: 2; padding: 64px 24px 0; max-width: 980px; margin: 0 auto; width: 100%; pointer-events: none; }
+  .hero-text h1 { font-size: clamp(36px, 6vw, 64px); line-height: 1.05; margin: 0 0 8px; letter-spacing: -0.02em; }
+  .hero-text p { color: var(--muted); font-size: clamp(16px, 2vw, 20px); margin: 0; max-width: 640px; }
+  .hero-text .role { color: var(--accent); font-weight: 600; }
+  .controls { position: relative; z-index: 3; max-width: 980px; margin: 0 auto 32px; width: calc(100% - 48px);
+    background: color-mix(in srgb, var(--card) 88%, transparent); border: 1px solid var(--line); border-radius: 14px;
+    padding: 16px 20px; display: grid; grid-template-columns: 1fr auto; gap: 8px 24px; align-items: center; backdrop-filter: blur(6px); }
+  .controls label { font-size: 13px; color: var(--muted); }
+  .controls input[type=range] { width: 100%; accent-color: var(--accent); }
+  .rate { text-align: right; }
+  .rate .num { font-size: 28px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .rate .unit { font-size: 12px; color: var(--muted); display: block; }
+  .hint { grid-column: 1 / -1; font-size: 12px; color: var(--muted); margin: 0; }
+  #surgeBtn { display: none; margin-left: 8px; border: 0; border-radius: 999px; padding: 6px 14px; cursor: pointer;
+    font: 600 13px/1 inherit; background: var(--accent2); color: #111; animation: pulse 1s infinite; }
+  #surgeBtn.show { display: inline-block; }
+  @keyframes pulse { 50% { transform: scale(1.08); } }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 120px); z-index: 50; transition: transform .4s;
+    background: var(--card); border: 1px solid var(--accent); border-radius: 12px; padding: 12px 18px; font-size: 14px; max-width: 90vw; }
+  .toast.show { transform: translate(-50%, 0); }
+
+  @media (max-width: 640px) {
+    .controls { grid-template-columns: 1fr; }
+    .rate { text-align: left; }
+    #surgeBtn, #gameBtn { margin: 8px 8px 4px 0; }
+    #surgeBtn.show, #gameBtn.show { display: table; }
+  }
+
+  /* Sections */
+  main { max-width: 980px; margin: 0 auto; padding: 0 24px 80px; }
+  section { padding: 56px 0 8px; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .14em; color: var(--accent); margin: 0 0 20px; }
+  h2::before { content: "▸ topic: "; color: var(--muted); font-family: ui-monospace, Menlo, monospace; text-transform: none; letter-spacing: 0; }
+  .lead { font-size: 20px; max-width: 760px; }
+
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-top: 28px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  .stat b { display: block; font-size: 28px; color: var(--fg); font-variant-numeric: tabular-nums; }
+  .stat span { font-size: 13px; color: var(--muted); }
+
+  .events { position: relative; border-left: 2px solid var(--line); margin-left: 8px; padding-left: 24px; }
+  .event { position: relative; margin-bottom: 28px; opacity: 0; transform: translateX(24px); transition: all .6s ease; }
+  .event.in { opacity: 1; transform: none; }
+  .event::before { content: ""; position: absolute; left: -32px; top: 6px; width: 14px; height: 14px; border-radius: 50%;
+    background: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 25%, transparent); }
+  .event .meta { font-size: 12px; color: var(--muted); }
+  .event h3 { margin: 2px 0 6px; font-size: 19px; }
+  .event ul { margin: 0; padding-left: 18px; color: var(--fg); }
+  .event li { margin-bottom: 6px; }
+  .event .offset { float: right; font-size: 11px; color: var(--muted); }
+
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 20px; transition: transform .2s, border-color .2s; }
+  .card:hover { transform: translateY(-3px); border-color: var(--accent); }
+  .card .kind { font-size: 12px; color: var(--accent2); font-weight: 600; }
+  .card h3 { margin: 6px 0 8px; font-size: 17px; line-height: 1.35; }
+  .card p { margin: 0; color: var(--muted); font-size: 14px; }
+
+  .partitions { display: grid; gap: 14px; }
+  .partition { display: grid; grid-template-columns: 170px 1fr; gap: 12px; align-items: start; }
+  .partition .pname { font-size: 13px; color: var(--muted); padding-top: 6px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { background: var(--bg2); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: 14px; }
+  @media (max-width: 640px) { .partition { grid-template-columns: 1fr; } }
+
+  .certs { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 10px; }
+  .certs li { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font-size: 15px; }
+  .certs small { color: var(--muted); }
+
+  footer { border-top: 1px solid var(--line); padding: 32px 24px; text-align: center; color: var(--muted); font-size: 14px; }
+  footer .links { display: flex; justify-content: center; gap: 20px; margin-bottom: 10px; font-size: 16px; color: var(--fg); }
+  #status { cursor: pointer; background: none; border: 0; color: inherit; font: inherit; font-size: 14px; padding: 4px; }
+  #status:hover { color: var(--accent); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+  /* Mini-game */
+  #gameBtn { display: none; margin-left: 8px; border: 1px solid var(--accent); border-radius: 999px; padding: 6px 14px; cursor: pointer;
+    font: 600 13px/1 inherit; background: transparent; color: var(--accent); }
+  #gameBtn.show { display: inline-block; }
+  #game { position: fixed; inset: 0; z-index: 60; display: none; background: var(--bg); }
+  #game.open { display: block; }
+  #gameCv { width: 100%; height: 100%; display: block; cursor: none; touch-action: none; }
+  .ghud { position: absolute; top: 16px; left: 0; right: 0; display: flex; justify-content: space-between; padding: 0 24px; pointer-events: none; font-size: 15px; }
+  .ghud b { color: var(--accent); }
+  #gameClose { position: absolute; top: 12px; right: 50%; transform: translateX(50%); pointer-events: auto; background: var(--card); color: var(--fg);
+    border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; cursor: pointer; font: inherit; font-size: 13px; }
+  .gpanel { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: var(--card); border: 1px solid var(--line);
+    border-radius: 16px; padding: 28px; max-width: 460px; width: calc(100% - 48px); text-align: center; }
+  .gpanel h3 { margin: 0 0 8px; font-size: 24px; }
+  .gpanel p { color: var(--muted); margin: 0 0 16px; }
+  .gpanel button { background: var(--accent); color: #062b27; border: 0; border-radius: 999px; padding: 10px 22px; font: 700 15px/1 inherit; cursor: pointer; }
+  .gpanel .reward { text-align: left; background: var(--bg2); border-radius: 10px; padding: 12px 14px; margin: 0 0 16px; color: var(--fg); font-size: 14px; }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="brand" href="#">Mitali Sheth</a>
+  <ul>
+    <li><a href="#about">About</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#writing">Open source</a></li>
+    <li><a href="#stack">Stack</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<header class="hero" aria-label="Introduction">
+  <canvas id="stream" aria-hidden="true"></canvas>
+  <div class="hero-text">
+    <h1>Mitali Sheth</h1>
+    <p><span class="role">Streaming Data Engineer at AWS</span> · Atlanta, GA<br>
+    I build and test data platforms: lakehouse migrations, data governance, and real-time streaming with Apache Spark and Apache Flink.</p>
+  </div>
+  <div></div>
+  <div class="controls">
+    <div>
+      <label for="mult">Stream multiplier: <b id="multLabel" class="mono">1x</b>
+        <button id="surgeBtn" type="button">⚡ Trigger 5x surge</button>
+        <button id="gameBtn" type="button">🎮 Bonus level: Catch the stream</button></label>
+      <input id="mult" type="range" min="1" max="100" value="1" aria-describedby="hint">
+    </div>
+    <div class="rate"><span class="num mono" id="rate">1,760</span><span class="unit">records / sec (simulated)</span></div>
+    <p class="hint" id="hint">This is a toy version of a stream multiplier I co-authored. Drag the dial to multiply the stream. Push it all the way and see what happens.</p>
+  </div>
+</header>
+
+<main>
+  <section id="about">
+    <h2>about</h2>
+    <p class="lead">Since February 2023 I have worked in AWS Professional Services, delivering data engineering for large enterprise customers. My work sits where data platforms meet correctness: moving huge catalogs safely, proving that access control works on every engine, and making sure streaming systems hold up when traffic spikes.</p>
+    <div class="stats">
+      <div class="stat"><b data-count="40000" data-suffix="K+">0</b><span>pipelines in the data lake migration I work on</span></div>
+      <div class="stat"><b data-count="300" data-suffix="+">0</b><span>critical defects surfaced by the governance test framework I co-built</span></div>
+      <div class="stat"><b data-count="176000" data-suffix="K">0</b><span>records per second reached by the Flink stream multiplier</span></div>
+      <div class="stat"><b data-count="6" data-suffix="">0</b><span>AWS certifications, including GenAI Developer Professional</span></div>
+    </div>
+  </section>
+
+  <section id="experience">
+    <h2>experience</h2>
+    <p class="mono" style="color:var(--muted);font-size:13px;margin-top:-8px">Events replayed in order, newest first.</p>
+    <div class="events">
+      <article class="event">
+        <span class="offset mono">offset 3</span>
+        <div class="meta">Amazon Web Services · Streaming Data Engineer (Professional Services Consultant I) · 2025 – Present</div>
+        <h3>Fintech data lake migration and governance</h3>
+        <ul>
+          <li>Own the EMR Serverless workstream on a $3.3M migration for a leading fintech serving 100M+ customers, moving 40K+ pipelines, 200K+ tables and 80M+ partitions from Hive Metastore to AWS Glue Data Catalog with Lake Formation fine-grained access control.</li>
+          <li>Co-built a Python and PySpark data governance test framework that validates Lake Formation access control across Parquet, CSV, Apache Iceberg and Delta Lake on EMR on EC2, EMR Serverless and Athena. It surfaced 300+ critical defects, produced 50+ product feature requests, and was adopted by the Amazon EMR and Lake Formation service teams as a pre-release gate.</li>
+          <li>Building a SageMaker Unified Studio proof of concept so data engineers can develop and debug Spark jobs interactively on Amazon EMR, and validated a Spark Connect access pattern for analysts.</li>
+          <li>Identified CloudTrail audit gaps in Lake Formation for SOX compliance by comparing 3 data access paths, and proposed a standard audit logging format to the service team.</li>
+        </ul>
+      </article>
+      <article class="event">
+        <span class="offset mono">offset 2</span>
+        <div class="meta">Amazon Web Services · 2025</div>
+        <h3>Global streaming platform: Flink load testing</h3>
+        <ul>
+          <li>Built a synthetic streaming data harness on Amazon Managed Service for Apache Flink and Kinesis Data Streams that multiplies pre-recorded streams to ~176K records per second, validating a 150M+ subscriber platform under 5x traffic surges.</li>
+          <li>Accelerated delivery by 30% and contributed to a $1.67M contract expansion. The harness was released as an open-source AWS sample.</li>
+        </ul>
+      </article>
+      <article class="event">
+        <span class="offset mono">offset 1</span>
+        <div class="meta">Amazon Web Services · 2024</div>
+        <h3>Global donation tracking platform</h3>
+        <ul>
+          <li>Delivered an end-to-end data pipeline integrating 94% of a global enterprise's product donation programs, processing $100M+ in annual donation data.</li>
+          <li>Developed a Lambda-based file intake module with custom vendor mapping, maintaining 99.9% data integrity during a platform migration.</li>
+        </ul>
+      </article>
+      <article class="event">
+        <span class="offset mono">offset 0</span>
+        <div class="meta">Amazon Web Services · Professional Services Consultant Intern · June 2022 – August 2022</div>
+        <h3>Internal hiring platform</h3>
+        <ul>
+          <li>Led the frontend workstream and built an interview scheduler on API Gateway, Lambda and MySQL, shipping an MVP that fed hiring data into a downstream analytics data lake.</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <section id="writing">
+    <h2>open_source_and_writing</h2>
+    <div class="cards">
+      <a class="card" href="https://github.com/aws-samples/sample-datastream-multiplier" style="text-decoration:none">
+        <div class="kind">OPEN SOURCE · CO-AUTHOR</div>
+        <h3>aws-samples/sample-datastream-multiplier</h3>
+        <p>Turns small pre-recorded streams into high-volume synthetic traffic for load testing on Amazon Managed Service for Apache Flink and Kinesis Data Streams.</p>
+      </a>
+      <a class="card" href="https://aws.amazon.com/blogs/big-data/multiply-pre-recorded-streams-with-amazon-managed-service-for-apache-flink/" style="text-decoration:none">
+        <div class="kind">AWS BIG DATA BLOG · CO-AUTHOR · 2026</div>
+        <h3>Multiply pre-recorded streams with Amazon Managed Service for Apache Flink</h3>
+        <p>How the stream multiplier works and how it reached ~176K records per second in a performance sweep.</p>
+      </a>
+      <a class="card" href="https://aws.amazon.com/blogs/big-data/access-amazon-s3-data-files-directly-using-aws-lake-formation-permissions/" style="text-decoration:none">
+        <div class="kind">AWS BIG DATA BLOG · CO-AUTHOR · 2026</div>
+        <h3>Access Amazon S3 data files directly using AWS Lake Formation permissions</h3>
+        <p>Governed, direct access to S3 data files using Lake Formation permissions.</p>
+      </a>
+    </div>
+  </section>
+
+  <section id="stack">
+    <h2>stack</h2>
+    <div class="partitions">
+      <div class="partition"><div class="pname mono">partition=languages</div><div class="chips"><span class="chip">Python</span><span class="chip">SQL</span><span class="chip">Scala</span><span class="chip">Java</span></div></div>
+      <div class="partition"><div class="pname mono">partition=processing</div><div class="chips"><span class="chip">Apache Spark (PySpark)</span><span class="chip">Apache Flink</span><span class="chip">Apache Kafka</span><span class="chip">Apache Iceberg</span><span class="chip">Delta Lake</span><span class="chip">Hive Metastore</span></div></div>
+      <div class="partition"><div class="pname mono">partition=governance</div><div class="chips"><span class="chip">Lake Formation fine-grained access control</span><span class="chip">Glue Data Catalog</span><span class="chip">CloudTrail auditing</span></div></div>
+      <div class="partition"><div class="pname mono">partition=aws</div><div class="chips"><span class="chip">EMR (EC2, Serverless)</span><span class="chip">Glue</span><span class="chip">Athena</span><span class="chip">S3</span><span class="chip">Kinesis</span><span class="chip">Managed Service for Apache Flink</span><span class="chip">MSK</span><span class="chip">Lambda</span><span class="chip">SageMaker Unified Studio</span></div></div>
+      <div class="partition"><div class="pname mono">partition=tooling</div><div class="chips"><span class="chip">AWS CDK</span><span class="chip">pytest</span><span class="chip">Moto</span><span class="chip">Git</span><span class="chip">Claude Code</span><span class="chip">Cursor</span></div></div>
+    </div>
+  </section>
+
+  <section id="certs">
+    <h2>certifications</h2>
+    <ul class="certs">
+      <li>AWS Certified Generative AI Developer – Professional <small>2026</small></li>
+      <li>AWS Certified Data Engineer – Associate <small>2026</small></li>
+      <li>AWS Certified Machine Learning Engineer – Associate <small>2026</small></li>
+      <li>AWS Certified Solutions Architect – Associate <small>renewed 2026</small></li>
+      <li>AWS Certified AI Practitioner <small>2025</small></li>
+      <li>AWS Certified Data Analytics – Specialty <small>2024</small></li>
+    </ul>
+  </section>
+
+  <section id="education">
+    <h2>education</h2>
+    <p><b>M.S., Computer Science</b>, University of Florida · 2022</p>
+    <p><b>B.E., Information Science and Engineering</b>, Nitte Meenakshi Institute of Technology · 2019</p>
+  </section>
+</main>
+
+<footer id="contact">
+  <div class="links">
+    <a href="mailto:mitali3112@gmail.com">Email</a>
+    <a href="https://www.linkedin.com/in/mitali-sheth">LinkedIn</a>
+    <a href="https://github.com/mitali3112">GitHub</a>
+  </div>
+  <button class="mono" id="status" type="button" title="Inspect the stream">stream status: healthy · 0 records dropped</button>
+</footer>
+
+<div id="game" role="dialog" aria-modal="true" aria-label="Catch the stream mini-game">
+  <canvas id="gameCv"></canvas>
+  <div class="ghud mono"><span>caught: <b id="gScore">0</b></span><button id="gameClose" type="button">Exit (Esc)</button><span>time: <b id="gTime">30</b>s</span></div>
+  <div class="gpanel" id="gPanel">
+    <h3>Catch the stream</h3>
+    <p>Records are falling out of the pipeline. Move the sink with your mouse, finger or arrow keys and catch as many as you can in 30 seconds. Avoid the red ⚠ malformed records.</p>
+    <button id="gStart" type="button">Start</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const cv = document.getElementById('stream'), ctx = cv.getContext('2d');
+  const multEl = document.getElementById('mult'), multLabel = document.getElementById('multLabel');
+  const rateEl = document.getElementById('rate'), surgeBtn = document.getElementById('surgeBtn');
+  const toast = document.getElementById('toast');
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  let W, H, dpr, mult = 1, particles = [], spawnAcc = 0, mode = 'flow', surgeT = 0, textTargets = [], phraseIdx = 0;
+  const COLORS = () => [css('--accent'), css('--accent2'), '#818cf8', '#f472b6'];
+  const BASE_RATE = 1760; // 100x on the dial = ~176K records/sec, the multiplier's tested peak
+
+  function resize() {
+    dpr = Math.min(devicePixelRatio || 1, 2);
+    W = cv.clientWidth; H = cv.clientHeight;
+    cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  addEventListener('resize', resize); resize();
+
+  const ctrlEl = document.querySelector('.controls');
+  const nodeY = () => Math.max(H * 0.42, Math.min(H * 0.58, ctrlEl.offsetTop - 90));
+  const nodes = () => {
+    const y = nodeY();
+    return [
+      { x: Math.max(W * 0.12, 48), y, label: W < 640 ? 'recorded' : 'pre-recorded stream' },
+      { x: W * 0.5, y, label: W < 640 ? 'Flink' : 'Flink multiplier' },
+      { x: Math.min(W * 0.88, W - 48), y, label: 'Kinesis' }
+    ];
+  };
+
+  function spawn() {
+    const n = nodes();
+    particles.push({ x: n[0].x - 40, y: n[0].y + (Math.random() - .5) * 30, vx: 1.2 + Math.random() * .6,
+      vy: 0, stage: 0, c: COLORS()[0], r: 3, life: 1 });
+  }
+
+  function update(dt) {
+    const n = nodes();
+    if (mode === 'flow') {
+      spawnAcc += dt * (0.06 + Math.min(mult, 20) * 0.006) * 60;
+      while (spawnAcc > 1) { spawn(); spawnAcc--; }
+    }
+    const out = [];
+    for (const p of particles) {
+      if (p.target) {
+        p.x += (p.target.x - p.x) * 0.08; p.y += (p.target.y - p.y) * 0.08;
+      } else {
+        p.x += p.vx * dt * 60; p.y += p.vy * dt * 60; p.vy *= 0.96;
+        if (p.stage === 0 && p.x >= n[1].x) {
+          p.stage = 1;
+          const copies = Math.max(1, Math.round(Math.sqrt(mult) * (mode === 'surge' ? 2.2 : 1)));
+          for (let i = 1; i < copies && particles.length + out.length < 2600; i++) {
+            out.push({ x: p.x, y: p.y, vx: p.vx * (1 + Math.random() * .8), vy: (Math.random() - .5) * (2 + copies * .15),
+              stage: 1, c: COLORS()[i % 4], r: 2.4, life: 1 });
+          }
+          p.vy = (Math.random() - .5) * 2; p.c = COLORS()[1];
+        }
+        if (p.x > W + 20) p.life = 0;
+      }
+      if (p.life > 0) out.push(p);
+    }
+    particles = out;
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    const n = nodes(), line = css('--line'), muted = css('--muted');
+    if (mode !== 'text') {
+      ctx.strokeStyle = line; ctx.lineWidth = 2; ctx.setLineDash([6, 8]);
+      ctx.beginPath(); ctx.moveTo(n[0].x, n[0].y); ctx.lineTo(n[2].x, n[2].y); ctx.stroke(); ctx.setLineDash([]);
+      ctx.font = '12px ui-monospace, Menlo, monospace'; ctx.textAlign = 'center';
+      for (const nd of n) {
+        ctx.fillStyle = css('--card'); ctx.strokeStyle = css('--accent');
+        ctx.beginPath(); ctx.arc(nd.x, nd.y, 16, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = muted; ctx.fillText(nd.label, nd.x, nd.y + 36);
+      }
+    }
+    for (const p of particles) {
+      ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  let last = performance.now();
+  function loop(t) {
+    const dt = Math.min((t - last) / 1000, 0.05); last = t;
+    update(dt); draw();
+    requestAnimationFrame(loop);
+  }
+
+  function setMult(v) {
+    mult = v; multLabel.textContent = v + 'x';
+    animateNumber(rateEl, BASE_RATE * v);
+    surgeBtn.classList.toggle('show', v >= 100);
+  }
+  let rateCur = BASE_RATE, rateRaf;
+  function animateNumber(el, to) {
+    cancelAnimationFrame(rateRaf);
+    const from = rateCur, start = performance.now();
+    const step = t => {
+      const k = Math.min((t - start) / 400, 1);
+      rateCur = Math.round(from + (to - from) * k);
+      el.textContent = rateCur.toLocaleString('en-US');
+      if (k < 1) rateRaf = requestAnimationFrame(step);
+    };
+    rateRaf = requestAnimationFrame(step);
+  }
+  multEl.addEventListener('input', e => setMult(+e.target.value));
+
+  /* ---------- The surprise: a 5x surge that the stream turns into her story ---------- */
+  const PHRASES = ['5x SURGE', '176K rec/s', '300+ bugs caught', '40K+ pipelines', 'zero dropped'];
+  function textPoints(str) {
+    const oc = document.createElement('canvas'), w = Math.min(W, 1100), h = 180;
+    oc.width = w; oc.height = h; const o = oc.getContext('2d');
+    let fs = 140; o.font = `800 ${fs}px system-ui, sans-serif`;
+    while (o.measureText(str).width > w * 0.9 && fs > 30) { fs -= 6; o.font = `800 ${fs}px system-ui, sans-serif`; }
+    o.fillStyle = '#000'; o.textAlign = 'center'; o.textBaseline = 'middle'; o.fillText(str, w / 2, h / 2);
+    const data = o.getImageData(0, 0, w, h).data, pts = [], gap = W < 640 ? 4 : 5;
+    for (let y = 0; y < h; y += gap) for (let x = 0; x < w; x += gap)
+      if (data[(y * w + x) * 4 + 3] > 128) pts.push({ x: x + (W - w) / 2, y: y + nodeY() - h / 2 });
+    return pts;
+  }
+  function formText(str) {
+    const pts = textPoints(str);
+    while (particles.length < pts.length) {
+      particles.push({ x: Math.random() * W, y: Math.random() * H, vx: 0, vy: 0, stage: 1, c: COLORS()[particles.length % 4], r: 2.2, life: 1 });
+    }
+    particles.forEach((p, i) => {
+      if (i < pts.length) p.target = pts[i];
+      else { p.target = null; p.vx = 3 + Math.random() * 3; p.vy = (Math.random() - .5) * 4; }
+    });
+  }
+  function showToast(msg, ms = 4200) {
+    toast.textContent = msg; toast.classList.add('show');
+    clearTimeout(showToast.t); showToast.t = setTimeout(() => toast.classList.remove('show'), ms);
+  }
+  let surging = false;
+  function surge() {
+    if (surging) return; surging = true;
+    surgeBtn.classList.remove('show');
+    mode = 'surge'; animateNumber(rateEl, BASE_RATE * 100 * 5);
+    for (let i = 0; i < 400; i++) spawn();
+    showToast('⚡ Traffic surge! 5x load incoming…');
+    if (reduce) { setTimeout(endSurge, 1500); return; }
+    setTimeout(() => {
+      mode = 'text'; phraseIdx = 0; formText(PHRASES[0]);
+      const tick = setInterval(() => {
+        phraseIdx++;
+        if (phraseIdx >= PHRASES.length) { clearInterval(tick); endSurge(); return; }
+        formText(PHRASES[phraseIdx]);
+      }, 1700);
+    }, 1800);
+  }
+  function endSurge() {
+    particles.forEach(p => { p.target = null; p.vx = 2 + Math.random() * 4; p.vy = (Math.random() - .5) * 6; });
+    mode = 'flow'; surging = false; setMult(+multEl.value);
+    showToast('Surge handled. 0 records dropped. A bonus level just unlocked below the dial. 🎮', 5200);
+    gameBtn.classList.add('show'); try { localStorage.setItem('cts-unlocked', '1'); } catch (e) {}
+  }
+  surgeBtn.addEventListener('click', surge);
+  // Secret shortcut: type "surge" anywhere on the page
+  let typed = '';
+  addEventListener('keydown', e => {
+    if (e.target.tagName === 'INPUT') return;
+    typed = (typed + e.key.toLowerCase()).slice(-5);
+    if (typed === 'surge') surge();
+  });
+
+  /* ---------- Scroll reveals and counters ---------- */
+  const io = new IntersectionObserver(entries => entries.forEach(en => {
+    if (!en.isIntersecting) return;
+    en.target.classList.add('in');
+    if (en.target.dataset.count) countUp(en.target);
+    io.unobserve(en.target);
+  }), { threshold: 0.2 });
+  document.querySelectorAll('.event, [data-count]').forEach(el => io.observe(el));
+  function countUp(el) {
+    const to = +el.dataset.count, suf = el.dataset.suffix, start = performance.now();
+    const fmt = v => suf === 'K+' || suf === 'K' ? Math.round(v / 1000) + suf : Math.round(v) + suf;
+    if (reduce) { el.textContent = fmt(to); return; }
+    const step = t => { const k = Math.min((t - start) / 1200, 1); el.textContent = fmt(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }
+
+  /* ---------- Bonus level: Catch the stream (unlocked after the surge, or type "catch") ---------- */
+  const gameBtn = document.getElementById('gameBtn'), game = document.getElementById('game');
+  const gcv = document.getElementById('gameCv'), g = gcv.getContext('2d');
+  const gPanel = document.getElementById('gPanel'), gScoreEl = document.getElementById('gScore'), gTimeEl = document.getElementById('gTime');
+  const TECH = ['Spark', 'Flink', 'Kafka', 'Iceberg', 'Delta Lake', 'PySpark', 'EMR', 'Glue', 'Athena', 'Lake Formation',
+    'Kinesis', 'MSK', 'Lambda', 'S3', 'Python', 'SQL', 'Scala', 'Java', 'CDK', 'pytest', 'SageMaker'];
+  const GOAL = 15;
+  let gW, gH, items = [], sinkX = 0, gScore = 0, gLeft = 30, gRunning = false, gLast = 0, gSpawn = 0, caught = new Set(), keys = {}, floaters = [];
+  function gResize() { const d = Math.min(devicePixelRatio || 1, 2); gW = gcv.clientWidth; gH = gcv.clientHeight; gcv.width = gW * d; gcv.height = gH * d; g.setTransform(d, 0, 0, d, 0, 0); }
+  function openGame() { game.classList.add('open'); gResize(); sinkX = gW / 2; gPanel.innerHTML = gPanel.dataset.intro || gPanel.innerHTML; gPanel.dataset.intro = gPanel.innerHTML; gPanel.style.display = ''; bindStart(); drawGame(); }
+  function closeGame() { game.classList.remove('open'); gRunning = false; }
+  function bindStart() { const b = document.getElementById('gStart'); if (b) { b.onclick = startGame; b.focus(); } }
+  function startGame() {
+    items = []; floaters = []; gScore = 0; gLeft = 30; caught.clear(); gScoreEl.textContent = 0; gTimeEl.textContent = 30;
+    gPanel.style.display = 'none'; gRunning = true; gLast = performance.now(); requestAnimationFrame(gLoop);
+  }
+  function gLoop(t) {
+    if (!gRunning) return;
+    const dt = Math.min((t - gLast) / 1000, 0.05); gLast = t;
+    gLeft -= dt; gTimeEl.textContent = Math.max(0, Math.ceil(gLeft));
+    if (gLeft <= 0) return endGame();
+    const speedUp = 1 + (30 - gLeft) / 20;
+    gSpawn += dt * 1.6 * speedUp;
+    while (gSpawn > 1) {
+      gSpawn--;
+      const bad = Math.random() < 0.18;
+      items.push({ x: 40 + Math.random() * (gW - 80), y: -20, v: (110 + Math.random() * 90) * speedUp, bad,
+        label: bad ? '⚠ malformed' : TECH[Math.floor(Math.random() * TECH.length)] });
+    }
+    if (keys.ArrowLeft) sinkX -= 520 * dt; if (keys.ArrowRight) sinkX += 520 * dt;
+    sinkX = Math.max(60, Math.min(gW - 60, sinkX));
+    const sinkY = gH - 60;
+    items = items.filter(it => {
+      it.y += it.v * dt;
+      if (it.y > sinkY - 12 && it.y < sinkY + 14 && Math.abs(it.x - sinkX) < 70) {
+        if (it.bad) { gScore = Math.max(0, gScore - 2); floaters.push({ x: it.x, y: sinkY - 30, t: 1, s: '-2 dead letter', c: '#ef4444' }); }
+        else { gScore++; caught.add(it.label); floaters.push({ x: it.x, y: sinkY - 30, t: 1, s: '+1 ' + it.label, c: css('--accent') }); }
+        gScoreEl.textContent = gScore; return false;
+      }
+      return it.y < gH + 30;
+    });
+    floaters = floaters.filter(f => (f.t -= dt) > 0);
+    drawGame(); requestAnimationFrame(gLoop);
+  }
+  function drawGame() {
+    g.clearRect(0, 0, gW, gH);
+    g.font = '600 14px ui-monospace, Menlo, monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    for (const it of items) {
+      const w = g.measureText(it.label).width + 20;
+      g.fillStyle = it.bad ? '#ef4444' : css('--card'); g.strokeStyle = it.bad ? '#ef4444' : css('--accent');
+      g.beginPath(); g.roundRect(it.x - w / 2, it.y - 14, w, 28, 14); g.fill(); g.stroke();
+      g.fillStyle = it.bad ? '#fff' : css('--fg'); g.fillText(it.label, it.x, it.y);
+    }
+    const sinkY = gH - 60;
+    g.fillStyle = css('--accent'); g.beginPath(); g.roundRect(sinkX - 70, sinkY, 140, 18, 9); g.fill();
+    g.fillStyle = css('--muted'); g.font = '12px ui-monospace, Menlo, monospace'; g.fillText('Kinesis sink', sinkX, sinkY + 34);
+    for (const f of floaters) { g.globalAlpha = f.t; g.fillStyle = f.c; g.font = '700 14px ui-monospace, monospace'; g.fillText(f.s, f.x, f.y - (1 - f.t) * 40); }
+    g.globalAlpha = 1;
+  }
+  function endGame() {
+    gRunning = false; drawGame();
+    const won = gScore >= GOAL;
+    gPanel.style.display = '';
+    gPanel.innerHTML = `<h3>${won ? 'Load test passed ✅' : 'Stream over'}</h3>
+      <p>You caught <b>${gScore}</b> records${caught.size ? ' including ' + [...caught].slice(0, 6).join(', ') : ''}.</p>
+      ${won ? `<div class="reward"><b>Unlocked: a story from the field.</b><br>When a GA testing push came up short-handed, Mitali ran 439 test operations across Parquet, Iceberg, Delta, CSV and federated tables in 2 days, work that usually takes 4.<br><br>Building a data platform team? <a href="mailto:mitali3112@gmail.com">Say hello</a>.</div>`
+            : `<p>Catch ${GOAL} or more to unlock a hidden story.</p>`}
+      <button id="gStart" type="button">Play again</button>`;
+    bindStart();
+  }
+  gcv.addEventListener('pointermove', e => { sinkX = e.clientX; });
+  gcv.addEventListener('pointerdown', e => { sinkX = e.clientX; });
+  addEventListener('keydown', e => {
+    if (!game.classList.contains('open')) return;
+    if (e.key === 'Escape') closeGame();
+    if (e.key.startsWith('Arrow')) { keys[e.key] = true; e.preventDefault(); }
+  });
+  addEventListener('keyup', e => { keys[e.key] = false; });
+  addEventListener('resize', () => { if (game.classList.contains('open')) gResize(); });
+  document.getElementById('gameClose').addEventListener('click', closeGame);
+  gameBtn.addEventListener('click', openGame);
+  try { if (localStorage.getItem('cts-unlocked')) gameBtn.classList.add('show'); } catch (e) {}
+  // Secret door that also works on phones: tap the stream status in the footer
+  document.getElementById('status').addEventListener('click', () => {
+    gameBtn.classList.add('show'); try { localStorage.setItem('cts-unlocked', '1'); } catch (e) {}
+    openGame();
+  });
+  let typed2 = '';
+  addEventListener('keydown', e => {
+    if (e.target.tagName === 'INPUT' || game.classList.contains('open')) return;
+    typed2 = (typed2 + e.key.toLowerCase()).slice(-5);
+    if (typed2 === 'catch') openGame();
+  });
+
+  if (reduce) { for (let i = 0; i < 40; i++) { spawn(); particles[i].x = Math.random() * W; } draw(); }
+  else { const n0 = nodes(); for (let i = 0; i < 14; i++) { spawn(); const q = particles[particles.length - 1]; q.x = n0[0].x + Math.random() * (n0[1].x - n0[0].x); } requestAnimationFrame(loop); }
+  // Console easter egg for curious engineers
+  console.log('%cHi, fellow engineer 👋  Type "surge" or "catch" on the page for a surprise.', 'color:#2dd4bf;font-size:14px');
+})();
+</script>
+</body>
+</html>
